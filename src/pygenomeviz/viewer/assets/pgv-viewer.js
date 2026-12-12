@@ -22,16 +22,18 @@ function downloadPng(svgNode, fileName = "image.png") {
 
   const ctx = canvas.getContext("2d")
   const image = new Image()
+  const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" })
+  const svgUrl = URL.createObjectURL(svgBlob)
+  image.onerror = () => URL.revokeObjectURL(svgUrl)
   image.onload = function () {
+    URL.revokeObjectURL(svgUrl)
     ctx.drawImage(image, 0, 0)
     const a = document.createElement("a")
     a.href = canvas.toDataURL("image/png")
     a.setAttribute("download", fileName)
     a.dispatchEvent(new MouseEvent("click"))
   }
-  image.src =
-    "data:image/svg+xml;charset=utf-8;base64," +
-    btoa(decodeURIComponent(encodeURIComponent(svgData)))
+  image.src = svgUrl
 }
 /**
  * Download SVG image
